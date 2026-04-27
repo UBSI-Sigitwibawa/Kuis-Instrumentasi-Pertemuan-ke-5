@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Sistem Instrumentasi – Pertemuan ke-5</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0f1c2e;
+    --navy2: #162339;
+    --teal: #00c2b3;
+    --teal2: #00968b;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --green: #22c55e;
+    --white: #f8fafc;
+    --muted: #94a3b8;
+    --card: #1a2d45;
+    --border: #2a3f5c;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #0a1628 0%, #162339 60%, #0d2137 100%);
+    border-bottom: 2px solid var(--teal);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 30px rgba(0,194,179,0.15);
+  }
+  .header-logo {
+    width: 52px; height: 52px;
+    background: var(--teal);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; color: var(--navy);
+    flex-shrink: 0;
+  }
+  .header-text h1 { font-size: 1.1rem; font-weight: 700; color: var(--white); }
+  .header-text p { font-size: 0.78rem; color: var(--teal); font-weight: 500; margin-top: 2px; }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(0,194,179,0.12);
+    border: 1px solid var(--teal);
+    color: var(--teal);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── IDENTITY SCREEN ── */
+  #screen-identity {
+    max-width: 560px;
+    margin: 60px auto;
+    padding: 20px;
+  }
+  .id-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .id-card h2 {
+    font-size: 1.6rem; font-weight: 700;
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, var(--teal), var(--amber));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .id-card .subtitle { color: var(--muted); font-size: 0.85rem; margin-bottom: 32px; }
+  .field-group { margin-bottom: 20px; }
+  .field-group label {
+    display: block; font-size: 0.78rem; font-weight: 600;
+    color: var(--teal); letter-spacing: 0.5px; margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .field-group input, .field-group select {
+    width: 100%;
+    background: var(--navy2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--white);
+    padding: 12px 16px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .field-group input:focus, .field-group select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(0,194,179,0.15);
+  }
+  .field-group select option { background: var(--navy2); }
+  .start-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--teal), var(--teal2));
+    color: var(--navy);
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.3px;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,194,179,0.35); }
+  .start-btn:active { transform: translateY(0); }
+  .warning-box {
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 24px;
+    font-size: 0.8rem;
+    color: var(--amber);
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+
+  /* ── ALREADY DONE ── */
+  #screen-done {
+    max-width: 500px; margin: 100px auto; text-align: center; padding: 20px;
+  }
+  .done-icon { font-size: 64px; margin-bottom: 20px; }
+  .done-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px;
+  }
+  .done-card h2 { font-size: 1.4rem; margin-bottom: 10px; color: var(--amber); }
+  .done-card p { color: var(--muted); line-height: 1.6; }
+
+  /* ── QUIZ SCREEN ── */
+  #screen-quiz { max-width: 760px; margin: 0 auto; padding: 30px 20px; }
+
+  .quiz-meta {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 24px; flex-wrap: wrap;
+  }
+  .meta-tag {
+    background: rgba(0,194,179,0.1); border: 1px solid rgba(0,194,179,0.25);
+    color: var(--teal); border-radius: 8px; padding: 4px 12px;
+    font-size: 0.75rem; font-weight: 600;
+  }
+  .q-counter {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--amber));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+  .q-number {
+    font-size: 0.72rem; font-weight: 600; color: var(--teal);
+    letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 1.05rem; font-weight: 500; line-height: 1.65;
+    margin-bottom: 24px; color: var(--white);
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn {
+    background: var(--navy2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--white);
+    padding: 13px 18px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 12px;
+    line-height: 1.4;
+  }
+  .opt-btn:not(.disabled):hover {
+    border-color: var(--teal);
+    background: rgba(0,194,179,0.08);
+    transform: translateX(4px);
+  }
+  .opt-btn .opt-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600; font-size: 0.8rem;
+    color: var(--muted);
+    min-width: 20px; margin-top: 1px;
+  }
+  .opt-btn.selected { border-color: var(--teal); background: rgba(0,194,179,0.12); }
+  .opt-btn.selected .opt-label { color: var(--teal); }
+  .opt-btn.correct { border-color: var(--green); background: rgba(34,197,94,0.1); }
+  .opt-btn.correct .opt-label { color: var(--green); }
+  .opt-btn.wrong { border-color: var(--red); background: rgba(239,68,68,0.1); }
+  .opt-btn.wrong .opt-label { color: var(--red); }
+  .opt-btn.disabled { cursor: default; }
+  .opt-btn.disabled:not(.selected):not(.correct):not(.wrong):hover {
+    border-color: var(--border); background: var(--navy2); transform: none;
+  }
+
+  .feedback-box {
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    margin-top: 16px;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback-box.correct { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: #86efac; }
+  .feedback-box.wrong { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+
+  .nav-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px;
+  }
+  .nav-btn {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--white);
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover:not(:disabled) { border-color: var(--teal); color: var(--teal); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .nav-btn.primary {
+    background: linear-gradient(135deg, var(--teal), var(--teal2));
+    border-color: transparent; color: var(--navy);
+  }
+  .nav-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,194,179,0.3); }
+
+  /* ── RESULT SCREEN ── */
+  #screen-result { max-width: 680px; margin: 0 auto; padding: 40px 20px; }
+  .result-header { text-align: center; margin-bottom: 40px; }
+  .score-ring {
+    width: 160px; height: 160px;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .score-ring circle { fill: none; stroke-width: 10; }
+  .score-ring .bg { stroke: var(--border); }
+  .score-ring .fill { stroke-linecap: round; transition: stroke-dashoffset 1.5s ease; }
+  .score-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .score-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.2rem; font-weight: 700;
+  }
+  .score-label { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+  .result-grade {
+    font-size: 1.5rem; font-weight: 700; margin-bottom: 6px;
+  }
+  .result-sub { color: var(--muted); font-size: 0.9rem; }
+
+  .result-info {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .result-info table { width: 100%; border-collapse: collapse; }
+  .result-info td { padding: 8px 0; font-size: 0.88rem; }
+  .result-info td:first-child { color: var(--muted); width: 40%; }
+  .result-info td:last-child { font-weight: 600; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 24px; }
+  .stat-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px; text-align: center;
+  }
+  .stat-box .val { font-family: 'JetBrains Mono', monospace; font-size: 1.6rem; font-weight: 700; }
+  .stat-box .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+  .stat-box.green .val { color: var(--green); }
+  .stat-box.red .val { color: var(--red); }
+  .stat-box.amber .val { color: var(--amber); }
+
+  .pdf-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--amber), #d97706);
+    border: none; border-radius: 12px;
+    color: var(--navy); font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    padding: 15px; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .pdf-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(245,158,11,0.35); }
+
+  /* ── REVIEW ── */
+  .review-section { margin-top: 32px; }
+  .review-title { font-size: 1rem; font-weight: 700; margin-bottom: 16px; color: var(--teal); }
+  .review-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; margin-bottom: 12px;
+    border-left: 4px solid var(--border);
+  }
+  .review-item.correct { border-left-color: var(--green); }
+  .review-item.wrong { border-left-color: var(--red); }
+  .review-q { font-size: 0.88rem; font-weight: 500; margin-bottom: 10px; line-height: 1.5; }
+  .review-answers { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; }
+  .review-ans { color: var(--muted); }
+  .review-ans span { font-weight: 600; }
+  .review-ans.correct-ans span { color: var(--green); }
+  .review-ans.wrong-ans span { color: var(--red); }
+
+  @media (max-width: 600px) {
+    .header { padding: 16px 20px; }
+    .id-card, .question-card { padding: 24px 20px; }
+    .stats-row { grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .stat-box .val { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">BSI</div>
+  <div class="header-text">
+    <h1>Sistem Instrumentasi</h1>
+    <p>Universitas Bina Sarana Informatika</p>
+  </div>
+  <div class="header-badge">Pertemuan ke-5</div>
+</div>
+
+<!-- SCREEN: IDENTITY -->
+<div id="screen-identity" class="screen active">
+  <div class="id-card">
+    <h2>Kuis Pengukuran Derau</h2>
+    <p class="subtitle">Isi identitas Anda sebelum memulai kuis. Kuis hanya dapat dikerjakan satu kali.</p>
+    <div class="field-group">
+      <label>Nama Lengkap</label>
+      <input type="text" id="inp-nama" placeholder="Masukkan nama lengkap Anda">
+    </div>
+    <div class="field-group">
+      <label>NIM</label>
+      <input type="text" id="inp-nim" placeholder="Contoh: 12345678">
+    </div>
+    <div class="field-group">
+      <label>Kelas</label>
+      <input type="text" id="inp-kelas" placeholder="Contoh: 12.3A.01">
+    </div>
+    <div class="field-group">
+      <label>Tanggal Pengerjaan</label>
+      <input type="date" id="inp-tanggal">
+    </div>
+    <button class="start-btn" onclick="startQuiz()">▶ Mulai Kuis</button>
+    <div class="warning-box">
+      ⚠️ <span><strong>Perhatian:</strong> Kuis ini hanya dapat dikerjakan <strong>satu kali</strong>. Setelah dimulai, data akan tersimpan dan tidak dapat diulang dari perangkat yang sama.</span>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: ALREADY DONE -->
+<div id="screen-done" class="screen">
+  <div class="done-card">
+    <div class="done-icon">🔒</div>
+    <h2>Kuis Telah Diselesaikan</h2>
+    <p id="done-msg">Anda sudah mengerjakan kuis ini. Kuis hanya dapat dikerjakan satu kali dari perangkat ini.</p>
+  </div>
+</div>
+
+<!-- SCREEN: QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-meta">
+    <span class="meta-tag">Sistem Instrumentasi</span>
+    <span class="meta-tag" id="meta-name"></span>
+    <span class="q-counter" id="q-counter"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="question-card" id="question-card">
+    <div class="q-number" id="q-number"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback-box" id="feedback"></div>
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn" id="btn-prev" onclick="prevQ()">← Sebelumnya</button>
+    <button class="nav-btn primary" id="btn-next" onclick="nextQ()">Selanjutnya →</button>
+  </div>
+</div>
+
+<!-- SCREEN: RESULT -->
+<div id="screen-result" class="screen">
+  <div class="result-header">
+    <div class="score-ring">
+      <svg viewBox="0 0 160 160">
+        <circle class="bg" cx="80" cy="80" r="70"/>
+        <circle class="fill" id="score-circle" cx="80" cy="80" r="70"
+          stroke-dasharray="439.8" stroke-dashoffset="439.8"/>
+      </svg>
+      <div class="score-center">
+        <div class="score-num" id="score-num">0</div>
+        <div class="score-label">NILAI</div>
+      </div>
+    </div>
+    <div class="result-grade" id="result-grade"></div>
+    <div class="result-sub" id="result-sub"></div>
+  </div>
+
+  <div class="result-info">
+    <table>
+      <tr><td>Nama</td><td id="r-nama">–</td></tr>
+      <tr><td>NIM</td><td id="r-nim">–</td></tr>
+      <tr><td>Kelas</td><td id="r-kelas">–</td></tr>
+      <tr><td>Tanggal</td><td id="r-tanggal">–</td></tr>
+      <tr><td>Mata Kuliah</td><td>Sistem Instrumentasi – Pertemuan 5</td></tr>
+      <tr><td>Topik</td><td>Pengukuran Derau pada Instrumentasi Elektronik</td></tr>
+    </table>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box green"><div class="val" id="stat-benar">0</div><div class="lbl">Benar</div></div>
+    <div class="stat-box red"><div class="val" id="stat-salah">0</div><div class="lbl">Salah</div></div>
+    <div class="stat-box amber"><div class="val" id="stat-total">30</div><div class="lbl">Total Soal</div></div>
+  </div>
+
+  <button class="pdf-btn" onclick="downloadPDF()">⬇ Unduh Hasil sebagai PDF</button>
+
+  <div class="review-section">
+    <div class="review-title">📋 Review Jawaban</div>
+    <div id="review-list"></div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const SOAL = [
+  {
+    q: "Apakah definisi paling tepat dari 'derau' (noise) dalam konteks sistem instrumentasi elektronik?",
+    opts: ["Sinyal utama yang membawa informasi dari sensor","Sinyal tidak diundang yang bercampur dengan sinyal pembawa informasi dasar","Distorsi yang terjadi akibat kerusakan komponen elektronik","Fluktuasi tegangan yang sengaja ditambahkan untuk kalibrasi"],
+    ans: 1,
+    exp: "Derau adalah sinyal tidak diundang (unwanted signal) yang bercampur dengan sinyal pembawa informasi dasar, baik berupa sinyal elektrik, mekanik, magnetik, maupun optik."
+  },
+  {
+    q: "Rumus Signal-to-Noise Ratio (SNR) yang benar adalah...",
+    opts: ["SNR = Vs / Vn","SNR = 20 log₁₀(Vs/Vn)","SNR = 10 log₁₀(Vn/Vs)","SNR = Vn - Vs"],
+    ans: 1,
+    exp: "SNR = 20 log₁₀(Vs/Vn). Semakin tinggi nilai SNR, semakin kebal sistem terhadap ancaman derau."
+  },
+  {
+    q: "Pernyataan manakah yang paling tepat mengenai sifat fisika derau dalam sebuah sistem?",
+    opts: ["Derau dapat dihilangkan sepenuhnya dengan filter yang canggih","Derau tidak pernah dapat dihilangkan (eliminated), hanya dapat dicegah, disembuhkan, atau ditahan","Derau hanya muncul pada frekuensi di atas 1 MHz","Derau selalu bersifat multiplikatif terhadap sinyal dasar"],
+    ans: 1,
+    exp: "Realita fisika: derau tidak pernah dapat dihilangkan (eliminated). Ia hanya dapat dicegah, disembuhkan, atau ditahan."
+  },
+  {
+    q: "Pada model derau aditif, persamaan keluaran sistem (Vout) adalah...",
+    opts: ["Vout = Vs × en","Vout = Vs / en","Vout = Vs + en","Vout = (1 + N(t)) × en"],
+    ans: 2,
+    exp: "Pada derau aditif: Vout = Vs + en. Derau menempel sebagai variabel terpisah dan independen, amplitudonya konstan tanpa mempedulikan skala sinyal asli."
+  },
+  {
+    q: "Apa perbedaan utama antara derau aditif dan derau multiplikatif?",
+    opts: ["Derau aditif hanya terjadi di frekuensi tinggi, multiplikatif di frekuensi rendah","Pada derau aditif amplitudonya konstan; pada multiplikatif magnitudonya membesar proporsional mengikuti kekuatan sinyal asli","Derau aditif berasal dari sumber eksternal; multiplikatif dari sumber internal","Derau aditif memiliki SNR lebih rendah daripada multiplikatif"],
+    ans: 1,
+    exp: "Derau aditif (Vout=Vs+en): amplitudo gangguan konstan. Derau multiplikatif (Vout=(1+N(t))Vs): magnitudonya membesar secara proporsional mengikuti kekuatan sinyal asli."
+  },
+  {
+    q: "Dalam matriks diagnostik Derau vs. Distorsi, sifat sinyal derau adalah...",
+    opts: ["Deterministik dan terpola","Acak / Random (Unwanted Signal)","Selalu berupa harmonisa dari sinyal dasar","Amplitudonya lebih besar dari sinyal dasar"],
+    ans: 1,
+    exp: "Derau bersifat Acak/Random (Unwanted Signal), berbeda dengan distorsi yang bersifat deterministik/terpola."
+  },
+  {
+    q: "Metrik pengukuran yang digunakan untuk mengukur kualitas derau adalah...",
+    opts: ["SDR (Signal-to-Distortion Ratio)","THD (Total Harmonic Distortion)","SNR (Signal-to-Noise Ratio)","CMRR (Common Mode Rejection Ratio)"],
+    ans: 2,
+    exp: "Kualitas derau diukur menggunakan SNR (Signal-to-Noise Ratio), sementara distorsi diukur menggunakan SDR (Signal-to-Distortion Ratio)."
+  },
+  {
+    q: "Berdasarkan taksonomi sumber derau, Thermal (Johnson) Noise, Shot (Schottky) Noise, dan Flicker (Contact) Noise termasuk ke dalam kategori...",
+    opts: ["Derau Eksternal (Interference)","Derau Multiplikatif","Derau Internal (Inherent)","Derau Aditif Acak"],
+    ans: 2,
+    exp: "Thermal, Shot, dan Flicker Noise berasal dari fenomena fisika material atau batasan resolusi desain, sehingga termasuk Derau Internal (Inherent)."
+  },
+  {
+    q: "Thermal Noise (Johnson Noise) disebabkan oleh...",
+    opts: ["Fluktuasi konduktivitas pada kontak tidak sempurna","Loncatan elektron melintasi penghalang potensial (potential barrier)","Tabrakan acak elektron akibat suhu material","Aliran arus DC melalui komponen semikonduktor"],
+    ans: 2,
+    exp: "Thermal Noise disebabkan oleh tabrakan acak elektron akibat suhu material. Bersifat white noise (merata di semua frekuensi)."
+  },
+  {
+    q: "Rumus Thermal Noise (Johnson Noise) yang benar adalah...",
+    opts: ["e²n = 4kTRΔf","isn = 5.7×10⁻⁴√(IΔf)","i²f = KfIᵐΔf/fⁿ","SNR = 20log₁₀(Vs/Vn)"],
+    ans: 0,
+    exp: "Rumus Thermal Noise: e²n = 4kTRΔf, di mana k = konstanta Boltzmann, T = suhu, R = resistansi, Δf = bandwidth."
+  },
+  {
+    q: "Karakteristik utama Shot Noise (Schottky Noise) adalah...",
+    opts: ["White noise yang merata di semua frekuensi dan dominan di resistor","Dominan pada permukaan material semikonduktor, bersifat Gaussian secara statistik","Pink noise yang membesar eksponensial di frekuensi rendah","Disebabkan oleh fluktuasi konduktivitas pada kontak tidak sempurna"],
+    ans: 1,
+    exp: "Shot Noise: disebabkan loncatan elektron melintasi potential barrier, dominan pada permukaan material semikonduktor, dan bersifat Gaussian secara statistik."
+  },
+  {
+    q: "Flicker Noise (Contact Noise) memiliki karakteristik unik yaitu...",
+    opts: ["Membesar secara eksponensial pada frekuensi tinggi (>1 MHz)","Amplitudonya konstan di seluruh spektrum frekuensi","Membesar secara eksponensial pada frekuensi rendah (<100 Hz), disebut pink noise atau 1/f noise","Dominan hanya pada material logam murni"],
+    ans: 2,
+    exp: "Flicker Noise bersifat pink noise / 1/f noise. Membesar eksponensial di frekuensi rendah (<100 Hz) dan disebabkan oleh fluktuasi konduktivitas pada kontak tidak sempurna."
+  },
+  {
+    q: "Sensor Pyroelectric dengan impedansi 50 GΩ sangat rentan terhadap jenis derau internal apa?",
+    opts: ["Shot Noise","Flicker Noise","Thermal Noise","Transient Noise"],
+    ans: 2,
+    exp: "Thermal Noise sangat mematikan pada sensor impedansi raksasa. Sensor Pyroelectric 50GΩ dapat menghasilkan derau termal hingga 0.3 mV."
+  },
+  {
+    q: "Derau eksternal (interference) masuk ke sistem instrumentasi melalui mekanisme apa?",
+    opts: ["Langsung melalui material komponen tanpa mediator","Melalui proses elektromagnetik seperti kopling induktif, kapasitif, dan grounding","Hanya melalui koneksi fisik langsung antar komponen","Melalui fluktuasi suhu lingkungan saja"],
+    ans: 1,
+    exp: "Derau eksternal adalah sinyal transmisi luar yang menjalar via proses elektromagnetik, meliputi kopling induktif, kapasitif, multiple earth, transien, dan efek termoelektrik."
+  },
+  {
+    q: "Dalam model anatomi serangan derau (Sumber–Jembatan–Penerima), strategi paling efektif untuk menghentikan derau eksternal adalah...",
+    opts: ["Menguatkan sinyal dasar dengan amplifier","Memutus mekanisme coupling (jembatan) antara sumber dan penerima","Mengganti komponen semikonduktor dengan komponen logam","Meningkatkan impedansi input pada penerima"],
+    ans: 1,
+    exp: "Derau eksternal tidak akan masuk tanpa mekanisme Coupling. Putus jembatan ini (coupling medium), maka sinyal akan aman."
+  },
+  {
+    q: "Kopling Induktif terjadi karena...",
+    opts: ["Dua konduktor bertegangan yang berdekatan beroperasi seperti 'kapasitor imajiner'","Arus besar pada kabel eksternal menciptakan medan magnet mutual yang menginduksi tegangan parasitik","Perbedaan potensial antar titik grounding menciptakan arus bocor","Sambungan dua logam berbeda menciptakan efek termokopel"],
+    ans: 1,
+    exp: "Kopling Induktif: arus besar pada kabel eksternal menciptakan medan magnet mutual. Medan ini melintasi ruang hampa dan menginduksi tegangan parasitik (orde mV) pada instrumen terdekat tanpa sentuhan fisik."
+  },
+  {
+    q: "Tubuh manusia memiliki kapasitansi terhadap ground sebesar berapa, menurut materi kuliah ini?",
+    opts: ["70 pF","700 pF","7000 pF","7 nF"],
+    ans: 1,
+    exp: "Bahkan tubuh manusia memiliki kapasitansi 700 pF terhadap ground, menjadikannya sumber kopling kapasitif yang signifikan."
+  },
+  {
+    q: "Apa yang dimaksud dengan Multiple Earth (Ground Loop)?",
+    opts: ["Sistem grounding bintang yang ideal untuk instrumentasi","Kondisi ketika sensor dan instrumen ditambatkan pada dua titik bumi yang berbeda potensial, menyebabkan arus bocor masuk ke rangkaian","Teknik menggunakan beberapa titik ground untuk mengurangi derau","Penggunaan ground plane tembaga pada PCB"],
+    ans: 1,
+    exp: "Jika sensor dan instrumen ditambatkan pada dua titik bumi yang berbeda potensial (misal akibat beban alat berat), arus bocor merusak akan mengalir menerobos masuk ke dalam rangkaian dasar."
+  },
+  {
+    q: "Tegangan transien (spike) dalam sistem kelistrikan paling sering dipicu oleh...",
+    opts: ["Penggunaan kabel twisted pair yang salah","Motor switching (perubahan daya mendadak) atau fenomena corona discharge tegangan tinggi","Sambungan solder yang tidak sempurna pada PCB","Fluktuasi suhu ruangan yang ekstrem"],
+    ans: 1,
+    exp: "Transien: lonjakan ekstrem berdurasi sangat pendek, dipicu oleh motor switching (perubahan daya mendadak) atau fenomena corona discharge tegangan tinggi."
+  },
+  {
+    q: "Efek Termoelektrik (Potensial Thermocouple) sebagai sumber derau eksternal menyatakan bahwa...",
+    opts: ["Semua logam memiliki resistansi yang sama pada suhu berbeda","Sambungan dua logam berbeda menciptakan efek termokopel; perbedaan suhu 2°C saja dapat menyebabkan error pembacaan arus mikro hingga 10%","Derau termoelektrik hanya signifikan pada suhu di atas 200°C","Efek ini hanya terjadi pada material semikonduktor"],
+    ans: 1,
+    exp: "Sambungan dua logam berbeda menciptakan efek termokopel. Perbedaan suhu 2°C saja dapat menyebabkan error pembacaan arus mikro hingga 10%, mengacaukan sistem akurasi presisi tinggi."
+  },
+  {
+    q: "Apa dampak kalkulasi yang dijelaskan untuk kasus Efek Termoelektrik pada sistem akurasi tinggi?",
+    opts: ["Arus asli 20 μA dapat terukur sebagai 18 μA (error -10%)","Arus asli 20 μA dapat terukur sebagai 22 μA (kesalahan fatal 10%) akibat tegangan parasitik 2.2 mV","Arus asli 20 μA dapat terukur sebagai 200 μA (error 900%)","Tidak ada dampak signifikan jika menggunakan kabel tembaga"],
+    ans: 1,
+    exp: "Arus asli 20 μA dapat terukur sebagai 22 μA (kesalahan fatal 10%) murni akibat tegangan parasitik sebesar 2.2 mV dari efek termoelektrik."
+  },
+  {
+    q: "Pilar pertama arsitektur mitigasi derau adalah Geometri Saluran. Prinsip Hukum Jarak Induktansi menyatakan...",
+    opts: ["Induktansi saling berbanding lurus dengan arus dan jarak","Induktansi saling berbanding lurus dengan arus dan terbalik dengan jarak; ambang batas minimum 30 cm hingga 1 meter","Semakin dekat dua kabel, semakin kecil induktansi mutualnya","Jarak tidak mempengaruhi induktansi mutual antar kabel"],
+    ans: 1,
+    exp: "Hukum Jarak Induktansi: induktansi saling berbanding lurus dengan arus dan terbalik dengan jarak. Ambang batas jarak aman minimum konduktor murni adalah 30 cm hingga 1 meter."
+  },
+  {
+    q: "Bagaimana Twisted Pair Cable bekerja dalam mengeliminasi derau induktif?",
+    opts: ["Kabel dipuntir untuk meningkatkan resistansinya sehingga arus derau teredam","Loop bergantian menelan tegangan derau V1 dan V2; karena dipelintir berulang, Kabel A membawa V1+V2 dan Kabel B membawa V2+V1, sehingga pada penerima diferensial keduanya saling meniadakan","Puntiran kabel menciptakan medan magnet yang menghalau derau dari luar","Kabel dipuntir untuk meningkatkan kapasitansinya sehingga derau tersaring"],
+    ans: 1,
+    exp: "Loop 1 menelan V1, Loop 2 menelan V2. Karena dipelintir berulang, Kabel A membawa V1+V2 dan Kabel B membawa V2+V1. Hasil: induksi pada kedua sisi identik, perangkat diferensial mengeliminasi total derau menjadi nol."
+  },
+  {
+    q: "Pilar kedua adalah Desain Diferensial. CMRR (Common Mode Rejection Ratio) diukur menggunakan rumus...",
+    opts: ["CMRR = (S1 - S0) / (S1 + S0)","CMRR = S1 × S0","CMRR = 0.5 × (S1 + S0) / (S1 - S0)","CMRR = 20 log₁₀(S1/S0)"],
+    ans: 2,
+    exp: "CMRR = 0.5 × (S1 + S0)/(S1 - S0). Semakin besar nilai CMRR, semakin superior kemampuan instrumen dalam menolak gangguan mode umum."
+  },
+  {
+    q: "Bagaimana mekanisme Desain Diferensial mengeliminasi derau?",
+    opts: ["Menggunakan filter frekuensi tinggi untuk memblokir sinyal derau","Main Sensor menelan stimulus + derau; Reference Sensor menelan derau saja; pengurangan kedua output menghasilkan sinyal murni","Menggandakan amplitudo sinyal dasar sehingga SNR meningkat","Menggunakan kapasitor bypass untuk membuang derau ke ground"],
+    ans: 1,
+    exp: "Main Sensor menelan stimulus dan derau. Reference Sensor di sebelahnya hanya menelan derau lingkungan. Karena sifat derau additive identik, sisa pengurangannya membuahkan sinyal murni tak bernoda."
+  },
+  {
+    q: "Pilar ketiga adalah Shielding. Fungsi utama shield logam dalam sistem instrumentasi adalah...",
+    opts: ["Meningkatkan impedansi jalur sinyal untuk mencegah arus bocor","Memotong jalur kopling kapasitif dengan memaksa arus derau masuk langsung ke ground (impedansi nol)","Mencegah thermal noise dengan mengisolasi komponen dari suhu lingkungan","Mengubah derau multiplikatif menjadi derau aditif"],
+    ans: 1,
+    exp: "Shield logam memotong jalur kopling: memaksa arus derau masuk langsung ke ground (impedansi nol), menyisakan arus masuk ke instrumen nol."
+  },
+  {
+    q: "Kesalahan fatal dalam pemasangan shield yang harus dihindari adalah...",
+    opts: ["Men-ground-kan shield hanya di satu titik (sisi sumber/sensor)","Menggunakan shield logam mulia seperti perak atau emas","Men-ground-kan shield di kedua ujung secara bersamaan, yang menciptakan ground loop","Menggunakan shield yang terlalu tipis (<0.1 mm)"],
+    ans: 2,
+    exp: "DANGER: Shield TIDAK BOLEH di-ground-kan pada kedua belah ujung secara bersamaan. Meng-ground-kan dua kutub memicu perbedaan tegangan bumi, mengundang arus parasit masuk, dan menyabotase shield menjadi rute Ground Loop yang mematikan."
+  },
+  {
+    q: "Pilar keempat adalah Arsitektur Grounding. Aturan Desain Star Grounding yang benar meliputi...",
+    opts: ["Menggabungkan semua jalur ground dalam satu bus ground bersama untuk menyederhanakan desain","Pisahkan secara fisik dan elektrik jalur ground untuk Daya, Sirkuit Digital (noisy), dan Sirkuit Analog (sensitif); gunakan topologi Star Grounding","Gunakan impedansi grounding tinggi untuk mengurangi arus bocor","Hubungkan semua titik ground ke chassis secara langsung"],
+    ans: 1,
+    exp: "Aturan Star Grounding: (1) Jangan campur return path sinyal instrumen dan power supply, (2) Segregasi domain mutlak antara jalur Daya/Digital/Analog, (3) Gunakan topologi Star Grounding untuk mencegah fluktuasi referensi."
+  },
+  {
+    q: "Prinsip fisika Ground Plane pada PCB terkait 'Prinsip Impedansi Terendah' menyatakan bahwa...",
+    opts: ["Arus balik mencari jalur resistansi terendah melalui kabel terpisah","Arus balik akan selalu mengalir di bidang tembaga tepat di bawah jalur sinyal aslinya, dan medan magnet arus maju/balik yang berlawanan akan saling meniadakan","Ground Plane hanya efektif untuk sinyal DC, bukan AC","Semakin tebal ground plane, semakin besar arus yang dapat mengalir"],
+    ans: 1,
+    exp: "Fisika Ground Plane: arus balik mencari impedansi total terendah (bukan resistansi terendah), dan mengalir tepat di bawah jalur sinyal. Arus maju dan balik berlawanan pada jarak mikroskopis, medan magnetnya saling meniadakan."
+  },
+  {
+    q: "Bypass Capacitor dalam sirkuit instrumentasi berfungsi untuk...",
+    opts: ["Memblokir sinyal DC agar hanya sinyal AC yang mengalir ke beban","Membuang sinyal bolak-balik (AC/Derau) langsung ke ground referensi, memastikan hanya arus searah murni (DC) yang mengalir stabil ke beban","Meningkatkan amplitudo sinyal dasar sebelum masuk ke beban","Mengubah derau aditif menjadi derau multiplikatif yang lebih mudah diatasi"],
+    ans: 1,
+    exp: "Fungsi Bypass Capacitor: membuang sinyal bolak-balik (AC/Derau) langsung ke ground referensi, memastikan hanya arus searah murni (DC) yang mengalir stabil ke beban."
+  },
+  {
+    q: "Tiga Golden Rules dalam mitigasi derau instrumentasi (CEGAH, TAHAN, SEMBUHKAN) secara berurutan adalah...",
+    opts: ["Filter → Amplifikasi → Grounding","Shielding → Twisted Pair → Diferensial","Karantina sirkuit sensitif (prevent) → Blokir kopling elektromagnetik melalui twisted pair/shielding/ground plane (contain) → Bersihkan parasit dengan topologi sensor diferensial/CMRR (cure)","Grounding → Filtering → Amplifikasi"],
+    ans: 2,
+    exp: "3 Golden Rules: (1) CEGAH: karantina sirkuit sensitif, jaga jarak dari RF dan jalur daya. (2) TAHAN: blokir kopling EM via twisted pairs, single-point shielding, PCB ground planes. (3) SEMBUHKAN: bersihkan parasit yang lolos menggunakan sensor diferensial (CMRR) dan isolasi kapasitif aktif."
+  }
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentQ = 0;
+let answers = new Array(SOAL.length).fill(null);
+let identity = {};
+const STORAGE_KEY = 'kuis_si_p5_done';
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.onload = () => {
+  document.getElementById('inp-tanggal').valueAsDate = new Date();
+  const done = localStorage.getItem(STORAGE_KEY);
+  if (done) {
+    const d = JSON.parse(done);
+    document.getElementById('done-msg').textContent =
+      `Anda (${d.nama} / ${d.nim}) sudah mengerjakan kuis ini pada ${d.tanggal}. Kuis hanya dapat dikerjakan satu kali dari perangkat ini.`;
+    showScreen('done');
+  }
+};
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ─── START ────────────────────────────────────────────────────────────────────
+function startQuiz() {
+  const nama = document.getElementById('inp-nama').value.trim();
+  const nim = document.getElementById('inp-nim').value.trim();
+  const kelas = document.getElementById('inp-kelas').value.trim();
+  const tanggal = document.getElementById('inp-tanggal').value;
+  if (!nama || !nim || !kelas || !tanggal) {
+    alert('Mohon lengkapi semua data identitas sebelum memulai kuis.');
+    return;
+  }
+  identity = { nama, nim, kelas, tanggal };
+  document.getElementById('meta-name').textContent = nama;
+  showScreen('quiz');
+  renderQ();
+}
+
+// ─── RENDER QUESTION ──────────────────────────────────────────────────────────
+function renderQ() {
+  const s = SOAL[currentQ];
+  const total = SOAL.length;
+  document.getElementById('q-number').textContent = `Soal ${currentQ + 1} dari ${total}`;
+  document.getElementById('q-counter').textContent = `${currentQ + 1} / ${total}`;
+  document.getElementById('progress-fill').style.width = ((currentQ + 1) / total * 100) + '%';
+  document.getElementById('q-text').textContent = s.q;
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  s.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-label">${labels[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+
+    const chosen = answers[currentQ];
+    if (chosen !== null) {
+      btn.classList.add('disabled');
+      if (i === s.ans) btn.classList.add('correct');
+      else if (i === chosen) btn.classList.add('wrong');
+    }
+    opts.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  const chosen = answers[currentQ];
+  if (chosen !== null) {
+    const correct = chosen === s.ans;
+    fb.className = 'feedback-box ' + (correct ? 'correct' : 'wrong');
+    fb.style.display = 'block';
+    fb.textContent = (correct ? '✓ Benar! ' : '✗ Salah. ') + s.exp;
+  } else {
+    fb.style.display = 'none';
+  }
+
+  document.getElementById('btn-prev').disabled = currentQ === 0;
+  const isLast = currentQ === total - 1;
+  const btn = document.getElementById('btn-next');
+  if (isLast && answers[currentQ] !== null) {
+    btn.textContent = 'Lihat Hasil ✓';
+    btn.onclick = showResult;
+  } else if (isLast) {
+    btn.textContent = 'Selesaikan Kuis';
+    btn.onclick = () => { if (answers[currentQ] !== null) showResult(); else alert('Pilih jawaban terlebih dahulu!'); };
+  } else {
+    btn.textContent = 'Selanjutnya →';
+    btn.onclick = nextQ;
+  }
+}
+
+function selectAnswer(i) {
+  if (answers[currentQ] !== null) return;
+  answers[currentQ] = i;
+  renderQ();
+}
+
+function prevQ() { if (currentQ > 0) { currentQ--; renderQ(); } }
+function nextQ() {
+  if (answers[currentQ] === null) { alert('Pilih jawaban terlebih dahulu!'); return; }
+  if (currentQ < SOAL.length - 1) { currentQ++; renderQ(); }
+}
+
+// ─── RESULT ───────────────────────────────────────────────────────────────────
+function showResult() {
+  const benar = answers.filter((a, i) => a === SOAL[i].ans).length;
+  const salah = SOAL.length - benar;
+  const nilai = Math.round((benar / SOAL.length) * 100);
+
+  // save to localStorage
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    nama: identity.nama, nim: identity.nim, tanggal: identity.tanggal,
+    nilai, benar, salah
+  }));
+
+  // fill result screen
+  document.getElementById('r-nama').textContent = identity.nama;
+  document.getElementById('r-nim').textContent = identity.nim;
+  document.getElementById('r-kelas').textContent = identity.kelas;
+  document.getElementById('r-tanggal').textContent = formatDate(identity.tanggal);
+  document.getElementById('score-num').textContent = nilai;
+  document.getElementById('stat-benar').textContent = benar;
+  document.getElementById('stat-salah').textContent = salah;
+
+  const grade = nilai >= 85 ? ['A', 'Sangat Baik – Luar Biasa!', '#22c55e']
+    : nilai >= 75 ? ['B', 'Baik – Terus Tingkatkan!', '#00c2b3']
+    : nilai >= 60 ? ['C', 'Cukup – Perlu Lebih Banyak Belajar', '#f59e0b']
+    : ['D', 'Kurang – Pelajari Ulang Materi', '#ef4444'];
+
+  document.getElementById('result-grade').textContent = `Nilai: ${nilai} (${grade[0]})`;
+  document.getElementById('result-grade').style.color = grade[2];
+  document.getElementById('result-sub').textContent = grade[1];
+
+  // ring
+  const circle = document.getElementById('score-circle');
+  const circumference = 439.8;
+  circle.style.stroke = grade[2];
+  setTimeout(() => {
+    circle.style.strokeDashoffset = circumference - (nilai / 100) * circumference;
+  }, 200);
+
+  // review
+  buildReview();
+  showScreen('result');
+}
+
+function buildReview() {
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  SOAL.forEach((s, i) => {
+    const chosen = answers[i];
+    const correct = chosen === s.ans;
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (correct ? 'correct' : 'wrong');
+    div.innerHTML = `
+      <div class="review-q">${i+1}. ${s.q}</div>
+      <div class="review-answers">
+        <div class="review-ans ${correct ? 'correct-ans':'wrong-ans'}">
+          Jawaban Anda: <span>${labels[chosen]} – ${s.opts[chosen]}</span>
+        </div>
+        ${!correct ? `<div class="review-ans correct-ans">Jawaban Benar: <span>${labels[s.ans]} – ${s.opts[s.ans]}</span></div>` : ''}
+        <div class="review-ans" style="color:#94a3b8;margin-top:4px;font-size:0.77rem">${s.exp}</div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+// ─── PDF ──────────────────────────────────────────────────────────────────────
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210, M = 18;
+  let y = 0;
+
+  // helpers
+  const text = (str, x, yy, opts) => doc.text(str, x, yy, opts);
+  const line = (x1, y1, x2, y2) => doc.line(x1, y1, x2, y2);
+
+  // Header band
+  doc.setFillColor(15, 28, 46);
+  doc.rect(0, 0, W, 40, 'F');
+  doc.setFillColor(0, 194, 179);
+  doc.rect(0, 38, W, 2, 'F');
+
+  doc.setTextColor(0, 194, 179);
+  doc.setFontSize(10); doc.setFont('helvetica','bold');
+  text('UNIVERSITAS BINA SARANA INFORMATIKA', W/2, 12, {align:'center'});
+  doc.setTextColor(248, 250, 252);
+  doc.setFontSize(14);
+  text('HASIL KUIS SISTEM INSTRUMENTASI', W/2, 22, {align:'center'});
+  doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(148,163,184);
+  text('Pertemuan ke-5: Pengukuran Derau pada Instrumentasi Elektronik', W/2, 30, {align:'center'});
+
+  y = 52;
+
+  // Identity box
+  doc.setFillColor(26, 45, 69);
+  doc.roundedRect(M, y, W - 2*M, 52, 3, 3, 'F');
+  doc.setDrawColor(42, 63, 92);
+  doc.roundedRect(M, y, W - 2*M, 52, 3, 3, 'S');
+
+  const rows = [
+    ['Nama', identity.nama], ['NIM', identity.nim],
+    ['Kelas', identity.kelas], ['Tanggal', formatDate(identity.tanggal)]
+  ];
+  doc.setFontSize(9);
+  rows.forEach((r, i) => {
+    const ry = y + 10 + i * 10;
+    doc.setTextColor(148,163,184); doc.setFont('helvetica','normal');
+    text(r[0], M + 6, ry);
+    doc.setTextColor(248,250,252); doc.setFont('helvetica','bold');
+    text(r[1], M + 45, ry);
+  });
+  y += 60;
+
+  // Score
+  const benar = answers.filter((a, i) => a === SOAL[i].ans).length;
+  const salah = SOAL.length - benar;
+  const nilai = Math.round((benar / SOAL.length) * 100);
+  const gradeL = nilai>=85?'A':nilai>=75?'B':nilai>=60?'C':'D';
+  const gradeDesc = nilai>=85?'Sangat Baik':nilai>=75?'Baik':nilai>=60?'Cukup':'Kurang';
+
+  doc.setFillColor(0, 150, 139);
+  doc.roundedRect(M, y, (W-2*M)/2 - 4, 28, 3, 3, 'F');
+  doc.setFillColor(26,45,69);
+  doc.roundedRect(M + (W-2*M)/2, y, (W-2*M)/2 + 4 - 2*(W-2*M)/2 + (W-2*M) - 4, 28, 3, 3, 'F');
+
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(28); doc.setFont('helvetica','bold');
+  text(String(nilai), M + (W-2*M)/4, y + 18, {align:'center'});
+  doc.setFontSize(9); doc.setFont('helvetica','normal');
+  text('NILAI', M + (W-2*M)/4, y + 25, {align:'center'});
+
+  doc.setTextColor(0,194,179); doc.setFontSize(20); doc.setFont('helvetica','bold');
+  text(gradeL, M + (W-2*M)*3/4 + 2, y + 16, {align:'center'});
+  doc.setTextColor(248,250,252); doc.setFontSize(8); doc.setFont('helvetica','normal');
+  text(gradeDesc, M + (W-2*M)*3/4 + 2, y + 23, {align:'center'});
+  y += 36;
+
+  // Stats row
+  const bw = (W-2*M)/3 - 3;
+  const statsData = [
+    [String(benar), 'BENAR', [34,197,94]],
+    [String(salah), 'SALAH', [239,68,68]],
+    [String(SOAL.length), 'TOTAL SOAL', [245,158,11]]
+  ];
+  statsData.forEach((s, i) => {
+    const sx = M + i*(bw+4.5);
+    doc.setFillColor(26,45,69); doc.roundedRect(sx, y, bw, 20, 2, 2, 'F');
+    doc.setTextColor(...s[2]); doc.setFontSize(14); doc.setFont('helvetica','bold');
+    text(s[0], sx + bw/2, y + 12, {align:'center'});
+    doc.setTextColor(148,163,184); doc.setFontSize(6); doc.setFont('helvetica','normal');
+    text(s[1], sx + bw/2, y + 17, {align:'center'});
+  });
+  y += 28;
+
+  // Review header
+  doc.setTextColor(0,194,179); doc.setFontSize(10); doc.setFont('helvetica','bold');
+  text('DETAIL JAWABAN', M, y); y += 6;
+  doc.setDrawColor(0,194,179); line(M, y, W-M, y); y += 6;
+
+  const labels = ['A','B','C','D'];
+  doc.setFontSize(7.5);
+  SOAL.forEach((s, i) => {
+    const chosen = answers[i];
+    const correct = chosen === s.ans;
+
+    if (y > 270) { doc.addPage(); y = 18; }
+
+    // question number circle
+    if (correct) doc.setFillColor(34,197,94); else doc.setFillColor(239,68,68);
+    doc.circle(M + 3, y + 2, 3, 'F');
+    doc.setTextColor(255,255,255); doc.setFontSize(6); doc.setFont('helvetica','bold');
+    text(String(i+1), M + 3, y + 3.5, {align:'center'});
+
+    doc.setTextColor(248,250,252); doc.setFontSize(7.5); doc.setFont('helvetica','bold');
+    const qLines = doc.splitTextToSize(s.q, W - M - 24);
+    doc.text(qLines, M + 9, y + 3);
+    y += qLines.length * 4 + 2;
+
+    if (y > 270) { doc.addPage(); y = 18; }
+    doc.setFont('helvetica','normal');
+    if (!correct) {
+      doc.setTextColor(239,68,68);
+      text(`✗ Jawaban Anda: ${labels[chosen]}. ${s.opts[chosen]}`, M + 9, y);
+      y += 4;
+      if (y > 270) { doc.addPage(); y = 18; }
+      doc.setTextColor(34,197,94);
+      text(`✓ Jawaban Benar: ${labels[s.ans]}. ${s.opts[s.ans]}`, M + 9, y);
+    } else {
+      doc.setTextColor(34,197,94);
+      text(`✓ ${labels[chosen]}. ${s.opts[chosen]}`, M + 9, y);
+    }
+    y += 5;
+    if (y > 270) { doc.addPage(); y = 18; }
+    doc.setDrawColor(42,63,92); line(M, y, W-M, y); y += 5;
+  });
+
+  // footer
+  if (y > 275) { doc.addPage(); y = 280; }
+  doc.setTextColor(148,163,184); doc.setFontSize(7); doc.setFont('helvetica','italic');
+  text(`Dicetak otomatis dari Sistem Kuis BSI – Sistem Instrumentasi Pertemuan ke-5`, W/2, 288, {align:'center'});
+
+  doc.save(`Hasil_Kuis_SI_P5_${identity.nim}_${identity.nama.replace(/\s+/g,'_')}.pdf`);
+}
+
+function formatDate(d) {
+  if (!d) return '-';
+  const [y, m, day] = d.split('-');
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+}
+</script>
+</body>
+</html>
